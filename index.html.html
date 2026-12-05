@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ultimate Secure v2 — Authentic 3D Logo &amp; Depth Scroll Experience</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --brand-blue: #4556a6;
+      --brand-blue-light: #697de0;
+      --brand-green: #6aab76;
+      --brand-green-light: #89d196;
+      --brand-charcoal: #545454;
+      --bg-deep: #060914;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-deep);
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Fixed 3D WebGL Background with Brand Blue + Emerald Green Atmosphere */
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 72% 32%, rgba(69, 86, 166, 0.28), transparent 52%),
+        radial-gradient(circle at 24% 78%, rgba(106, 171, 118, 0.16), transparent 54%),
+        radial-gradient(circle at 50% 50%, rgba(12, 18, 36, 0.92), #060914 78%);
+      transition: background 0.55s ease;
+    }
+
+    #webgl-container.alert-bg {
+      background:
+        radial-gradient(circle at 52% 45%, rgba(239, 68, 68, 0.30), transparent 54%),
+        radial-gradient(circle at 22% 80%, rgba(69, 86, 166, 0.22), transparent 60%),
+        #090407;
+    }
+
+    #webgl-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Subtle tactical grid overlay */
+    .tactical-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(105, 125, 224, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(106, 171, 118, 0.045) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 90%);
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 90%);
+    }
+
+    /* Brand-tinted glass cards */
+    .glass-card {
+      background: rgba(10, 14, 28, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(105, 125, 224, 0.22);
+      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.48);
+    }
+
+    .glass-card-strong {
+      background: rgba(8, 12, 24, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(106, 171, 118, 0.26);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+    }
+
+    .brand-gradient-text {
+      background: linear-gradient(100deg, #8fa3ff 0%, #6aab76 55%, #b5f0c0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand-btn-primary {
+      background: linear-gradient(135deg, #4556a6 0%, #5b70cc 50%, #6aab76 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 28px rgba(69, 86, 166, 0.42);
+      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+    .brand-btn-primary:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 34px rgba(106, 171, 118, 0.38);
+    }
+
+    .chapter-section {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 6.5rem 0 4.5rem;
+    }
+
+    /* Scroll progress bar */
+    #scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #4556a6, #697de0, #6aab76, #9ae3a7);
+      z-index: 60;
+      transition: background 0.35s ease;
+    }
+
+    #scroll-progress-bar.alert-bar {
+      background: linear-gradient(90deg, #ef4444, #f97316, #fecaca);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(2.2); opacity: 0; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    .status-pulse::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: currentColor;
+      animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    .rail-dot {
+      transition: all 0.25s ease;
+    }
+    .rail-dot.active {
+      height: 28px;
+      background: linear-gradient(180deg, #697de0, #6aab76);
+      box-shadow: 0 0 14px rgba(106, 171, 118, 0.85);
+    }
+    .rail-dot.active.alert-dot {
+      background: #ef4444;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.9);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#4556a6]/40 selection:text-white">
+  <!-- Scroll Progress Bar -->
+  <div id="scroll-progress-bar"></div>
+
+  <!-- Fixed 3D WebGL Layer -->
+  <div id="webgl-container" aria-hidden="true">
+    <canvas id="webgl-canvas"></canvas>
+  </div>
+  <div class="tactical-grid" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="fixed top-0 inset-x-0 z-50 border-b border-[#4556a6]/25 bg-[#060914]/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Authentic Ultimate Secure Brand Mark -->
+      <a href="#hero" class="flex items-center gap-3 group shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-white/95 border border-[#4556a6]/40 flex items-center justify-center p-1.5 shadow-lg shadow-[#4556a6]/25">
+          <!-- Exact geometric replica SVG of the uploaded Ultimate Secure emblem -->
+          <svg viewBox="0 0 100 116" class="w-full h-full" aria-hidden="true">
+            <!-- Left Blue Arm -->
+            <polygon points="4,4 28,4 28,62 38,72 18,86 4,74" fill="#4556a6" />
+            <!-- Upper-Right Blue Block -->
+            <polygon points="52,4 96,4 96,26 72,26 72,44 96,44 74,66 52,66" fill="#4556a6" />
+            <!-- Emerald Green Checkmark -->
+            <polygon points="34,76 20,90 48,114 96,68 96,44 48,90" fill="#6aab76" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-sm font-black tracking-[0.14em] text-white">ULTIMATE <span class="text-[#89d196]">SECURE</span></div>
+          <div class="text-[10px] tracking-[0.24em] text-[#9aa8e8] uppercase font-semibold">Re-Defined Security</div>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-wider text-slate-300">
+        <a href="#trace" class="hover:text-[#89d196] transition-colors">2.5s Trace</a>
+        <a href="#panels" class="hover:text-[#89d196] transition-colors">Panels</a>
+        <a href="#solutions" class="hover:text-[#89d196] transition-colors">Solutions</a>
+        <a href="#simulator" class="hover:text-[#89d196] transition-colors">Breach Demo</a>
+        <a href="#contact" class="hover:text-[#89d196] transition-colors">Branches</a>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="tel:+918943101222" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#4556a6]/25 hover:bg-[#4556a6]/40 border border-[#697de0]/45 text-white text-xs font-bold tracking-wide transition-all">
+          <i data-lucide="phone-call" class="w-3.5 h-3.5 text-[#89d196]"></i>
+          <span>+91 89431 01222</span>
+        </a>
+        <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg border border-slate-700/80 text-slate-200 hover:bg-slate-800/80" aria-label="Toggle Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-[#4556a6]/30 bg-[#060914]/95 px-4 py-4 space-y-2">
+      <a href="#trace" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-[#4556a6]/20">02 · 2.5s Signal Trace</a>
+      <a href="#panels" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-[#4556a6]/20">03 · Hardware Panels</a>
+      <a href="#solutions" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-[#4556a6]/20">04 · Premises Solutions</a>
+      <a href="#simulator" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-[#4556a6]/20">05 · Live Breach Simulator</a>
+      <a href="#contact" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-[#4556a6]/20">06 · Branches &amp; Enquiry</a>
+      <a href="tel:+918943101222" class="block mt-2 text-center px-4 py-2.5 rounded-lg brand-btn-primary font-bold text-sm">Call +91 89431 01222</a>
+    </div>
+  </header>
+
+  <!-- Right-Side Chapter Scroll Rail -->
+  <aside class="fixed right-4 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col items-end gap-3" aria-label="Scroll Chapters">
+    <button type="button" data-target="hero" class="chapter-rail-btn group flex items-center gap-2.5 text-right">
+      <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 group-hover:text-white transition-colors">01 Overview</span>
+      <span class="rail-dot active w-1.5 h-3 rounded-full bg-slate-600"></span>
+    </button>
+    <button type="button" data-target="trace" class="chapter-rail-btn group flex items-center gap-2.5 text-right">
+      <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 group-hover:text-white transition-colors">02 3D Explode</span>
+      <span class="rail-dot w-1.5 h-3 rounded-full bg-slate-600"></span>
+    </button>
+    <button type="button" data-target="panels" class="chapter-rail-btn group flex items-center gap-2.5 text-right">
+      <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 group-hover:text-white transition-colors">03 Laser Scan</span>
+      <span class="rail-dot w-1.5 h-3 rounded-full bg-slate-600"></span>
+    </button>
+    <button type="button" data-target="solutions" class="chapter-rail-btn group flex items-center gap-2.5 text-right">
+      <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 group-hover:text-white transition-colors">04 3D Tunnel</span>
+      <span class="rail-dot w-1.5 h-3 rounded-full bg-slate-600"></span>
+    </button>
+    <button type="button" data-target="simulator" class="chapter-rail-btn group flex items-center gap-2.5 text-right">
+      <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 group-hover:text-white transition-colors">05 Breach Sim</span>
+      <span class="rail-dot w-1.5 h-3 rounded-full bg-slate-600"></span>
+    </button>
+    <button type="button" data-target="contact" class="chapter-rail-btn group flex items-center gap-2.5 text-right">
+      <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 group-hover:text-white transition-colors">06 Contact</span>
+      <span class="rail-dot w-1.5 h-3 rounded-full bg-slate-600"></span>
+    </button>
+  </aside>
+
+  <!-- Floating 3D Control Dock -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 px-3 w-full max-w-2xl pointer-events-none">
+    <div class="pointer-events-auto glass-card-strong rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span id="hud-status-dot" class="relative w-2.5 h-2.5 rounded-full bg-[#6aab76] text-[#6aab76] status-pulse"></span>
+        <span id="hud-status-text" class="font-bold tracking-wider uppercase text-[11px] text-[#b5f0c0]">US 3D Emblem · Locked</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btn-replay-intro" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#4556a6]/30 hover:bg-[#4556a6]/50 border border-[#697de0]/35 text-slate-100 font-semibold transition-colors inline-flex items-center gap-1.5">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Replay</span>
+        </button>
+        <button id="btn-explode" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#6aab76]/20 hover:bg-[#6aab76]/35 border border-[#6aab76]/45 text-[#b5f0c0] font-semibold transition-colors inline-flex items-center gap-1.5">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span id="explode-label">Explode 3D</span>
+        </button>
+        <button id="btn-wireframe" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-semibold transition-colors inline-flex items-center gap-1.5">
+          <i data-lucide="box" class="w-3.5 h-3.5"></i>
+          <span id="wireframe-label">CAD Mesh</span>
+        </button>
+        <button id="btn-alert-toggle" type="button" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/35 border border-red-500/45 text-red-200 font-bold transition-colors inline-flex items-center gap-1.5">
+          <i data-lucide="siren" class="w-3.5 h-3.5"></i>
+          <span id="alert-btn-label">110dB Test</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN SCROLLABLE CONTENT -->
+  <main class="relative z-10 pb-24">
+
+    <!-- CHAPTER 1: HERO -->
+    <section id="hero" class="chapter-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 space-y-6">
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#4556a6]/20 border border-[#697de0]/40 text-[#b5c3ff] text-xs font-bold uppercase tracking-widest">
+              <span class="w-2 h-2 rounded-full bg-[#6aab76]"></span>
+              Active Defense System Online · Calicut HQ
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.06]">
+              Intrusion detection that <span class="brand-gradient-text">stops theft before entry.</span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
+              Cameras record losses for the morning after. Wireless GSM panels sound a <strong class="text-white">110dB siren</strong> and call <strong class="text-[#89d196]">5 owners in under 2.5 seconds</strong> before stock is touched.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href="#simulator" class="brand-btn-primary inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-extrabold text-sm tracking-wide">
+                <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                <span>Run 2.5s Breach Demo</span>
+              </a>
+              <a href="#contact" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl glass-card hover:border-[#6aab76]/60 text-white font-bold text-sm transition-all">
+                <span>Build Your System</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 text-[#89d196]"></i>
+              </a>
+            </div>
+
+            <!-- 4 Verified KPIs -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+              <div class="glass-card rounded-xl p-3.5 border-[#697de0]/30">
+                <div class="text-2xl font-black text-[#8fa3ff]">&lt; 2.5s</div>
+                <div class="text-[11px] text-slate-400 font-medium mt-0.5">Direct GSM Call Alert</div>
+              </div>
+              <div class="glass-card rounded-xl p-3.5 border-[#6aab76]/35">
+                <div class="text-2xl font-black text-[#89d196]">110dB</div>
+                <div class="text-[11px] text-slate-400 font-medium mt-0.5">Built-In Active Siren</div>
+              </div>
+              <div class="glass-card rounded-xl p-3.5">
+                <div class="text-2xl font-black text-white">Zero</div>
+                <div class="text-[11px] text-slate-400 font-medium mt-0.5">Monthly Service Fee</div>
+              </div>
+              <div class="glass-card rounded-xl p-3.5">
+                <div class="text-2xl font-black text-[#89d196]">36</div>
+                <div class="text-[11px] text-slate-400 font-medium mt-0.5">Kerala Enterprise Chains</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Side: Open 3D Stage Framing -->
+          <div class="lg:col-span-6 flex flex-col items-center lg:items-end justify-end min-h-[260px] lg:min-h-[470px] pointer-events-none">
+            <div class="glass-card rounded-2xl px-4 py-3 text-right max-w-xs border-[#6aab76]/30">
+              <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#89d196]">Scroll For 3D Explode &amp; Tunnel</div>
+              <div class="text-xs text-slate-300 mt-1">3-piece beveled emblem · Dynamic scroll velocity warp · Zero internet dependency</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2: 3D EXPLODED-VIEW SIGNAL ARCHITECTURE TRACE -->
+    <section id="trace" class="chapter-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5 hidden lg:block"></div>
+
+          <div class="lg:col-span-7 space-y-6">
+            <div class="glass-card-strong rounded-3xl p-6 sm:p-8 space-y-6">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-[0.22em] text-[#89d196]">3D Exploded Signal Architecture · Zero Internet Dependency</div>
+                <h2 class="text-3xl sm:text-4xl font-black text-white mt-2">
+                  Cameras watch theft happen. <span class="brand-gradient-text">Sensors stop it.</span>
+                </h2>
+                <p class="text-sm sm:text-base text-slate-300 mt-3 italic border-l-2 border-[#6aab76] pl-4">
+                  "CCTV only gives you footage the next morning. Ultimate Secure breaks the silence the second a lock or shutter is tested."
+                </p>
+              </div>
+
+              <!-- 3-Step Response Cards -->
+              <div class="grid sm:grid-cols-3 gap-4">
+                <div class="rounded-2xl bg-[#0c1226]/85 border border-[#4556a6]/50 p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-black px-2 py-0.5 rounded bg-[#4556a6]/35 text-[#b5c3ff]">0.0s</span>
+                    <span class="text-[11px] font-bold text-slate-400">STEP 01 / 03</span>
+                  </div>
+                  <h3 class="text-base font-bold text-white">Perimeter Trigger</h3>
+                  <p class="text-xs text-slate-300 leading-relaxed">
+                    Rolling shutter contacts, vibration sensors, glass resonance, and PIR motion eyes fire on first physical tamper before glass breaks or doors open.
+                  </p>
+                </div>
+
+                <div class="rounded-2xl bg-[#0c1226]/85 border border-red-500/40 p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-black px-2 py-0.5 rounded bg-red-500/20 text-red-300">0.2s</span>
+                    <span class="text-[11px] font-bold text-slate-400">STEP 02 / 03</span>
+                  </div>
+                  <h3 class="text-base font-bold text-white">110dB Deterrence</h3>
+                  <p class="text-xs text-slate-300 leading-relaxed">
+                    The built-in high-decibel 110dB siren activates inside and outside the premises, startling intruders and forcing retreat before stock is touched.
+                  </p>
+                </div>
+
+                <div class="rounded-2xl bg-[#0c1226]/85 border border-[#6aab76]/50 p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-black px-2 py-0.5 rounded bg-[#6aab76]/25 text-[#b5f0c0]">&lt; 2.5s</span>
+                    <span class="text-[11px] font-bold text-slate-400">STEP 03 / 03</span>
+                  </div>
+                  <h3 class="text-base font-bold text-white">GSM Dispatch to 5 Owners</h3>
+                  <p class="text-xs text-slate-300 leading-relaxed">
+                    Onboard GSM SIM module places direct phone calls and SMS alerts detailing the exact zone to 5 owners—working even if Wi-Fi or power is cut.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Key Engineering Pillars -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-800">
+                <div>
+                  <div class="text-lg font-extrabold text-[#8fa3ff]">1 Hour</div>
+                  <div class="text-[11px] text-slate-400">Zero wall damage setup</div>
+                </div>
+                <div>
+                  <div class="text-lg font-extrabold text-[#89d196]">3–10 Yrs</div>
+                  <div class="text-[11px] text-slate-400">Sensor battery rating</div>
+                </div>
+                <div>
+                  <div class="text-lg font-extrabold text-white">120 Hours</div>
+                  <div class="text-[11px] text-slate-400">Power-cut battery backup</div>
+                </div>
+                <div>
+                  <div class="text-lg font-extrabold text-[#89d196]">25 kg</div>
+                  <div class="text-[11px] text-slate-400">Pet-immune PIR optics</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3: HARDWARE PANELS + 3D LASER SCANNER -->
+    <section id="panels" class="chapter-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-[0.22em] text-[#8fa3ff]">3D Holographic Scan · Control Hardware</div>
+              <h2 class="text-3xl sm:text-4xl font-black text-white mt-2">Three Panels. Fifteen Wireless Sensors.</h2>
+              <p class="text-sm text-slate-300 mt-2">
+                Select a panel below to inspect its published specifications. All X-Gen panels are 100% wireless and maintenance-free with zero monthly fees.
+              </p>
+            </div>
+
+            <!-- Interactive Panel Selector Tabs -->
+            <div class="flex flex-wrap gap-2" role="tablist" aria-label="Control Panels">
+              <button type="button" data-panel="motion" class="panel-tab px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all bg-[#4556a6]/35 border-[#697de0] text-white">
+                X-Gen Motion Protect
+              </button>
+              <button type="button" data-panel="touch" class="panel-tab px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all bg-slate-900/70 border-slate-700 text-slate-300 hover:border-[#6aab76]">
+                X-Gen Touch Protect
+              </button>
+              <button type="button" data-panel="security" class="panel-tab px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all bg-slate-900/70 border-slate-700 text-slate-300 hover:border-[#6aab76]">
+                Panel Security (Fire + Intrusion)
+              </button>
+            </div>
+
+            <!-- Dynamic Panel Spec Card -->
+            <div id="panel-detail-card" class="glass-card-strong rounded-3xl p-6 space-y-5"></div>
+          </div>
+
+          <div class="lg:col-span-5 hidden lg:block"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 4: PREMISES SOLUTIONS + 3D PORTAL TUNNEL -->
+    <section id="solutions" class="chapter-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="space-y-6">
+          <div class="max-w-2xl">
+            <div class="text-xs font-bold uppercase tracking-[0.22em] text-[#89d196]">3D Perimeter Tunnel · 5 Verticals</div>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-2">Engineered for Every High-Risk Perimeter</h2>
+            <p class="text-sm text-slate-300 mt-2">
+              Explore how Ultimate Secure configures panels and 15 wireless sensors across four groups: Intrusion, Environmental, Alerting, and Control &amp; Signalling.
+            </p>
+          </div>
+
+          <!-- Premises Selector Pills -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-premises="jewellery" class="premises-tab px-4 py-2 rounded-full text-xs font-bold border transition-all bg-[#6aab76] text-slate-950 border-[#89d196]">
+              Jewellery Showrooms
+            </button>
+            <button type="button" data-premises="banks" class="premises-tab px-4 py-2 rounded-full text-xs font-bold border transition-all bg-slate-900/80 text-slate-300 border-slate-700 hover:border-[#697de0]">
+              Banks &amp; ATMs
+            </button>
+            <button type="button" data-premises="retail" class="premises-tab px-4 py-2 rounded-full text-xs font-bold border transition-all bg-slate-900/80 text-slate-300 border-slate-700 hover:border-[#697de0]">
+              Retail &amp; Commercial
+            </button>
+            <button type="button" data-premises="homes" class="premises-tab px-4 py-2 rounded-full text-xs font-bold border transition-all bg-slate-900/80 text-slate-300 border-slate-700 hover:border-[#697de0]">
+              Homes
+            </button>
+            <button type="button" data-premises="factories" class="premises-tab px-4 py-2 rounded-full text-xs font-bold border transition-all bg-slate-900/80 text-slate-300 border-slate-700 hover:border-[#697de0]">
+              Factories &amp; Industrial
+            </button>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-6 items-start">
+            <div id="premises-detail-card" class="lg:col-span-7 glass-card-strong rounded-3xl p-6 sm:p-7 space-y-5"></div>
+
+            <!-- 4 Sensor Groups Card -->
+            <div class="lg:col-span-5 glass-card rounded-3xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white">15 Wireless Sensors · 4 Groups</h3>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#6aab76]/20 text-[#89d196]">3–10 Yr Battery</span>
+              </div>
+              <div class="space-y-3 text-xs">
+                <div class="p-3 rounded-xl bg-[#0b1022]/85 border border-[#4556a6]/35">
+                  <div class="font-bold text-[#8fa3ff]">01 · Intrusion Sensors</div>
+                  <div class="text-slate-300 mt-0.5">Magnetic rolling shutter contacts, forced-entry vibration sensors, door contacts, and 25kg pet-immune dual-optic PIR motion detectors.</div>
+                </div>
+                <div class="p-3 rounded-xl bg-[#0b1022]/85 border border-[#6aab76]/35">
+                  <div class="font-bold text-[#89d196]">02 · Environmental Sensors</div>
+                  <div class="text-slate-300 mt-0.5">Wired and wireless gas leak, smoke, and water-leak detectors for 24/7 hazard protection.</div>
+                </div>
+                <div class="p-3 rounded-xl bg-[#0b1022]/85 border border-red-500/30">
+                  <div class="font-bold text-red-300">03 · Alerting Hardware</div>
+                  <div class="text-slate-300 mt-0.5">90dB internal sounder and 110dB high-decibel wireless siren &amp; strobe unit.</div>
+                </div>
+                <div class="p-3 rounded-xl bg-[#0b1022]/85 border border-slate-700">
+                  <div class="font-bold text-white">04 · Control &amp; Signalling</div>
+                  <div class="text-slate-300 mt-0.5">Remote arming/disarming keyfobs, 1-touch SOS panic button, and onboard GSM auto-dialer.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 5: INTERACTIVE 2.5s BREACH SIMULATOR -->
+    <section id="simulator" class="chapter-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="glass-card-strong rounded-3xl p-6 sm:p-8 lg:p-10 space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-[0.22em] text-red-400">Live 3D Overdrive Demo · GSM vs CCTV</div>
+              <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">Simulate a Night Shutter Breach</h2>
+              <p class="text-sm text-slate-300 mt-1">Trigger the simulation to fire the 3D Blue &amp; Green logo into 110dB Red Alert with shockwaves and live camera shake.</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <button id="btn-run-sim" type="button" class="px-5 py-3 rounded-xl bg-red-500 hover:bg-red-400 text-white font-extrabold text-sm shadow-lg shadow-red-600/30 transition-all inline-flex items-center gap-2">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+                <span>Simulate Shutter Breach</span>
+              </button>
+              <button id="btn-reset-sim" type="button" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition-colors">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Telemetry Bar -->
+          <div class="rounded-2xl bg-[#070b18]/90 border border-[#4556a6]/35 p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold uppercase tracking-widest text-slate-400">Elapsed Time</span>
+              <span id="sim-timer" class="text-2xl font-mono font-black text-[#89d196]">0.00s</span>
+            </div>
+            <div id="sim-zone-readout" class="text-xs font-mono font-semibold px-3 py-1.5 rounded-lg bg-[#0d1429] border border-[#4556a6]/40 text-slate-200">
+              STATUS: ARMED · ZONE 02 FRONT SHUTTER READY
+            </div>
+          </div>
+
+          <!-- Comparison Grid -->
+          <div class="grid md:grid-cols-2 gap-5">
+            <!-- Ultimate Secure Column -->
+            <div id="sim-us-box" class="rounded-2xl bg-[#0b1024]/85 border border-[#6aab76]/40 p-5 space-y-4 transition-all">
+              <div class="flex items-center justify-between">
+                <div class="font-extrabold text-white text-lg">Ultimate Secure Active Defense</div>
+                <span id="sim-us-badge" class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-[#6aab76]/20 text-[#89d196]">Standby</span>
+              </div>
+              <div class="space-y-2.5 text-xs">
+                <div id="sim-step-1" class="p-3 rounded-xl bg-[#070a17] border border-slate-800 flex items-center justify-between">
+                  <span><strong>0.0s</strong> · Shutter lift (1 inch) detected</span>
+                  <span class="sim-step-tag text-slate-500 font-bold">WAITING</span>
+                </div>
+                <div id="sim-step-2" class="p-3 rounded-xl bg-[#070a17] border border-slate-800 flex items-center justify-between">
+                  <span><strong>0.2s</strong> · 110dB Siren &amp; Strobe activated</span>
+                  <span class="sim-step-tag text-slate-500 font-bold">WAITING</span>
+                </div>
+                <div id="sim-step-3" class="p-3 rounded-xl bg-[#070a17] border border-slate-800 flex items-center justify-between">
+                  <span><strong>2.4s</strong> · Direct GSM call + SMS to 5 owners</span>
+                  <span class="sim-step-tag text-slate-500 font-bold">WAITING</span>
+                </div>
+              </div>
+              <div id="sim-us-outcome" class="text-xs font-semibold text-slate-400 pt-1">
+                Press "Simulate Shutter Breach" to test the pre-breach defense chain.
+              </div>
+            </div>
+
+            <!-- Traditional CCTV Column -->
+            <div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="font-extrabold text-slate-300 text-lg">Traditional Passive CCTV</div>
+                <span class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">Recording Only</span>
+              </div>
+              <div class="space-y-2.5 text-xs text-slate-400">
+                <div class="p-3 rounded-xl bg-slate-950/50 border border-slate-800/80 flex items-center justify-between">
+                  <span><strong>0.0s</strong> · Shutter forced open silently</span>
+                  <span class="text-slate-500 font-bold">NO ALERT</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-950/50 border border-slate-800/80 flex items-center justify-between">
+                  <span><strong>0.2s</strong> · Zero on-site deterrence</span>
+                  <span class="text-slate-500 font-bold">SILENT</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-950/50 border border-slate-800/80 flex items-center justify-between">
+                  <span><strong>Next Morning</strong> · Owner reviews theft footage</span>
+                  <span class="text-slate-500 font-bold">TOO LATE</span>
+                </div>
+              </div>
+              <div class="text-xs text-slate-400 pt-1">
+                Passive cameras only document losses after stock is already gone.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 6: BRANCHES & ENQUIRY -->
+    <section id="contact" class="chapter-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-8">
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+          <!-- Left: Contact & 4 Branches -->
+          <div class="lg:col-span-6 space-y-5">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-[0.22em] text-[#89d196]">Kerala &amp; Bengaluru Footprint · 5.0 Google Reviews</div>
+              <h2 class="text-3xl sm:text-4xl font-black text-white mt-2">Talk Directly With Our Security Engineers</h2>
+              <p class="text-sm text-slate-300 mt-2">
+                No fixed pricing—every premises has different doors, shutters, and zones. Describe your site and we will recommend the exact panel and sensors.
+              </p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <div class="flex flex-wrap gap-4 text-sm font-bold">
+                <a href="tel:+918943101222" class="text-[#89d196] hover:text-[#b5f0c0] inline-flex items-center gap-2">
+                  <i data-lucide="phone" class="w-4 h-4"></i> +91 89431 01222
+                </a>
+                <a href="mailto:ultimatesecuretech@gmail.com" class="text-slate-200 hover:text-white inline-flex items-center gap-2">
+                  <i data-lucide="mail" class="w-4 h-4 text-[#8fa3ff]"></i> ultimatesecuretech@gmail.com
+                </a>
+              </div>
+              <div class="text-xs text-slate-400">
+                Instagram: <span class="text-slate-200 font-semibold">@ultimate_secure_technologies</span> · Local replacement stock &amp; dedicated on-site technicians in Calicut.
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="glass-card rounded-2xl p-4 border-[#6aab76]/45">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-extrabold text-white">Calicut (HQ)</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#4556a6]/35 text-[#b5c3ff]">HEADQUARTERS</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-1.5">Hilite Business Park-Hilite mall, Calicut, Kerala 673014</p>
+              </div>
+              <div class="glass-card rounded-2xl p-4">
+                <div class="text-sm font-extrabold text-white">Kochi</div>
+                <p class="text-xs text-slate-300 mt-1.5">Kakkanad Seaport-Airport road, Kochi</p>
+              </div>
+              <div class="glass-card rounded-2xl p-4">
+                <div class="text-sm font-extrabold text-white">Kannur</div>
+                <p class="text-xs text-slate-300 mt-1.5">Mizone, Kannur University road, Kannur</p>
+              </div>
+              <div class="glass-card rounded-2xl p-4">
+                <div class="text-sm font-extrabold text-white">Bengaluru</div>
+                <p class="text-xs text-slate-300 mt-1.5">Sector 7, HSR Layout, Bengaluru</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive System Enquiry Form -->
+          <div class="lg:col-span-6">
+            <form id="enquiry-form" class="glass-card-strong rounded-3xl p-6 sm:p-8 space-y-4">
+              <div>
+                <h3 class="text-xl font-black text-white">Build Your System Enquiry</h3>
+                <p class="text-xs text-slate-400 mt-1">Free telephone consultation to map your floorplan, shutter points, and zone requirements.</p>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="enq-name" class="block text-xs font-bold text-slate-300 mb-1.5">Your Name *</label>
+                  <input id="enq-name" type="text" required placeholder="e.g. Rajesh Nair" class="w-full px-3.5 py-2.5 rounded-xl bg-[#090e1f] border border-[#4556a6]/45 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#6aab76]" />
+                </div>
+                <div>
+                  <label for="enq-phone" class="block text-xs font-bold text-slate-300 mb-1.5">Phone / WhatsApp *</label>
+                  <input id="enq-phone" type="tel" required placeholder="+91 98XXX XXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-[#090e1f] border border-[#4556a6]/45 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#6aab76]" />
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="enq-premises" class="block text-xs font-bold text-slate-300 mb-1.5">Premises Type</label>
+                  <select id="enq-premises" class="w-full px-3.5 py-2.5 rounded-xl bg-[#090e1f] border border-[#4556a6]/45 text-sm text-white focus:outline-none focus:border-[#6aab76]">
+                    <option value="Jewellery Showroom">Jewellery Showroom</option>
+                    <option value="Bank or ATM">Bank or ATM</option>
+                    <option value="Retail / Commercial Shop">Retail / Commercial Shop</option>
+                    <option value="Home / Residence">Home / Residence</option>
+                    <option value="Factory / Industrial">Factory / Industrial</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="enq-zones" class="block text-xs font-bold text-slate-300 mb-1.5">Estimated Entry Points</label>
+                  <select id="enq-zones" class="w-full px-3.5 py-2.5 rounded-xl bg-[#090e1f] border border-[#4556a6]/45 text-sm text-white focus:outline-none focus:border-[#6aab76]">
+                    <option value="1–5 Zones (X-Gen Wireless)">1–5 Zones (X-Gen Wireless)</option>
+                    <option value="6–16 Zones (Panel Security)">6–16 Zones (Panel Security)</option>
+                    <option value="Not sure — need site audit">Not sure — need site audit</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="enq-notes" class="block text-xs font-bold text-slate-300 mb-1.5">Premises Details (Optional)</label>
+                <textarea id="enq-notes" rows="3" placeholder="Front shutters, cash cabin, vault door, or gas/smoke sensor needs..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#090e1f] border border-[#4556a6]/45 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#6aab76]"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 rounded-xl brand-btn-primary font-extrabold text-sm tracking-wide">
+                Send My Enquiry
+              </button>
+
+              <div id="enquiry-feedback" class="hidden rounded-xl bg-[#6aab76]/20 border border-[#6aab76]/55 p-3.5 text-xs text-[#d2f7da] leading-relaxed"></div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="border-t border-[#4556a6]/25 pt-6 pb-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+          <div>© 2026 Ultimate Secure. All rights reserved. · Google reviews 5.0 · Designed by brandotrix</div>
+          <div class="flex items-center gap-4">
+            <a href="https://www.ultimatesecure.in/" target="_blank" rel="noopener noreferrer" class="hover:text-[#89d196] transition-colors">ultimatesecure.in</a>
+            <button id="footer-replay-btn" type="button" class="text-[#89d196] hover:text-white font-semibold">Replay emblem intro</button>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. GROUNDED DATA (Verified from ultimatesecure.in)
+      // =========================================================
+      const PANELS = {
+        motion: {
+          name: 'X-Gen Motion Protect',
+          badge: '100% Wireless · Built-in Motion Eye · 5 Zones',
+          tagline: 'Dual-in-one smart panel with a built-in motion eye. Watches the room directly, triggers a loud 110dB siren, and calls your phone the second an intruder steps in.',
+          bestFor: 'Single-room shops, jewellery counters, cash cabins, and homes.',
+          specs: [
+            ['Monitored Zones', '5 Wireless Zones'],
+            ['Wiring Technology', '100% Wireless (Zero wall damage)'],
+            ['Motion Sensing', 'Built-in room Motion Eye + external wireless sensors'],
+            ['Intrusion Deterrent', 'Built-in 110dB High-Decibel Siren'],
+            ['Emergency Calling', 'Instant GSM Auto-Dialer & SMS (up to 5 mobile numbers)'],
+            ['Power Failover', 'Built-in rechargeable battery backup (up to 120h standby)'],
+            ['Maintenance & AMC', '100% Maintenance Free (Zero monthly fees)']
+          ]
+        },
+        touch: {
+          name: 'X-Gen Touch Protect',
+          badge: '100% Wireless · Capacitive Touch · 5 Zones',
+          tagline: 'Ultra-sleek touch alarm panel with a clean front face. Controls up to 5 wireless sensors across doors, shutters, and rooms with zero wall damage and zero maintenance.',
+          bestFor: 'Multi-room homes, large retail stores, and commercial showrooms.',
+          specs: [
+            ['Monitored Zones', '5 Wireless Zones'],
+            ['Wiring Technology', '100% Wireless (Zero wall damage)'],
+            ['Motion Sensing', 'Pairs with external wireless PIR motion and door sensors'],
+            ['Intrusion Deterrent', 'Built-in 110dB High-Decibel Siren'],
+            ['Emergency Calling', 'Instant GSM Auto-Dialer & SMS (Alerts up to 5 mobile numbers)'],
+            ['Emergency Controls', '1-Touch SOS Panic Button + 5-Zone Touch Keypad'],
+            ['Maintenance & AMC', '100% Maintenance Free (Zero monthly fees, zero hidden AMC)']
+          ]
+        },
+        security: {
+          name: 'Panel Security',
+          badge: 'Intrusion + Fire · Up to 16 Zones · Wired / Wireless',
+          tagline: 'Combined intrusion-and-fire control panel engineered for larger and high-compliance sites. Offered in four zone configurations scaling up to 16 zones.',
+          bestFor: 'Banks, ATMs, and factories / industrial plants.',
+          specs: [
+            ['Monitored Zones', '4 Zone configurations (range scales up to 16 zones)'],
+            ['Wiring Technology', 'Wired, wireless, or hybrid in the same system'],
+            ['Hazard Coverage', 'Intrusion + Fire, Gas, Smoke & Water-leak sensors'],
+            ['Intrusion Deterrent', '90dB sounder & wireless 110dB siren support'],
+            ['Emergency Calling', 'Direct GSM SMS & voice phone call alerts to nominated staff'],
+            ['Power Failover', 'Integrated industrial battery backup with Mains Fail SMS'],
+            ['Published Segment', 'Specifically published for Banks, ATMs & Factories']
+          ]
+        }
+      };
+
+      const PREMISES = {
+        jewellery: {
+          title: 'Jewellery Showrooms',
+          panel: 'X-Gen Motion Protect / X-Gen Touch Protect',
+          summary: 'High-value premises where stopping a break-in after hours matters far more than reviewing footage the next morning. Trusted across 36 Kerala enterprise chains including Savitha Jewellery.',
+          highlights: [
+            'Rolling shutter contacts & glass vibration sensors fire before entry',
+            '110dB siren forces immediate retreat before display counters are touched',
+            'Direct GSM calls to up to 5 owners/managers in under 2.5 seconds'
+          ]
+        },
+        banks: {
+          title: 'Banks & ATMs',
+          panel: 'Panel Security (Intrusion & Fire)',
+          summary: 'Covers both intrusion and fire from a single panel rather than two separate systems wired in parallel, watching branches and ATM vestibules continuously after closing.',
+          highlights: [
+            'Combined intrusion-and-fire architecture in 4 to 16 zone configurations',
+            '24/7 monitoring of closed branches and open ATM vestibules',
+            'Dedicated compliance documentation & direct GSM dispatch'
+          ]
+        },
+        retail: {
+          title: 'Retail & Commercial Shops',
+          panel: 'X-Gen Motion Protect / X-Gen Touch Protect',
+          summary: 'The person who needs to know what is happening is usually the owner—and the owner is usually off-site. Instant GSM calling reaches you while the attempt is still happening.',
+          highlights: [
+            '1-hour wireless installation with zero drilling into tiles or plaster',
+            'Pre-breach rolling shutter & lock-tamper interception',
+            'Zero monthly service charges or hidden AMC fees'
+          ]
+        },
+        homes: {
+          title: 'Homes & Residences',
+          panel: 'X-Gen Touch Protect / X-Gen Motion Protect',
+          summary: 'The same commercial-grade wireless panels and 15 sensors, sized cleanly for doors, rooms, balconies, and everyday hazards like gas or smoke—with 25kg pet-immune PIR optics.',
+          highlights: [
+            'Zero broken walls or hanging wires; blends cleanly into interiors',
+            'Dual-optic 25kg pet-immunity prevents false alarms',
+            'Notifies family members directly via phone call when the house is empty'
+          ]
+        },
+        factories: {
+          title: 'Factories & Industrial Premises',
+          panel: 'Panel Security (Up to 16 Zones)',
+          summary: 'Covers gates, stores, plant floors, and perimeter points alongside environmental hazards like gas, smoke, and water leaks that do not keep to working hours.',
+          highlights: [
+            'Wired, wireless, or hybrid deployment across large sites',
+            'Intrusion + Gas, Smoke, and Water-leak sensors on one panel',
+            'Instant multi-number GSM calling reaches supervisors before the next shift'
+          ]
+        }
+      };
+
+      // =========================================================
+      // 2. APPLICATION STATE
+      // =========================================================
+      const state = {
+        activePanel: 'motion',
+        activePremises: 'jewellery',
+        isWireframe: false,
+        manualExplode: false,
+        isAlertMode: false,
+        simRunning: false,
+        simTimers: [],
+        scrollProgress: 0,
+        smoothScroll: 0,
+        scrollVelocity: 0,
+        lastScrollY: 0,
+        mouseX: 0,
+        mouseY: 0,
+        introProgress: 0
+      };
+
+      // =========================================================
+      // 3. THREE.JS AUTHENTIC 3-PIECE LOGO + ENHANCED 3D SCROLL FX
+      // =========================================================
+      const BRAND_BLUE = 0x4556a6;
+      const BRAND_BLUE_GLOW = 0x697de0;
+      const BRAND_GREEN = 0x6aab76;
+      const BRAND_GREEN_GLOW = 0x89d196;
+
+      let scene, camera, renderer;
+      let emblemGroup;
+      let leftBlueMesh, rightBlueMesh, greenCheckMesh;
+      let leftBlueEdge, rightBlueEdge, greenCheckEdge;
+      let internalBeamsGroup, scanPlane, holoGrid, tunnelGroup, nodesGroup;
+      let ringBlue, ringGreen, shockwaves = [];
+      let warpParticles, warpPositions;
+      let keyLight, blueLight, greenLight, alertLight;
+      let webglReady = false;
+
+      // Piece 1: Left Royal Blue Arm (extracted from image_42ec26.png)
+      function createLeftBlueShape() {
+        const s = new THREE.Shape();
+        s.moveTo(-2.15, 2.50);
+        s.lineTo(-1.14, 2.50);
+        s.lineTo(-1.14, -0.10);
+        s.lineTo(-0.78, -0.46);
+        s.lineTo(-1.60, -1.06);
+        s.lineTo(-2.15, -0.56);
+        s.closePath();
+        return s;
+      }
+
+      // Piece 2: Upper-Right Royal Blue Block (extracted from image_42ec26.png)
+      function createRightBlueShape() {
+        const s = new THREE.Shape();
+        s.moveTo(0.02, 2.50);
+        s.lineTo(2.15, 2.50);
+        s.lineTo(2.15, 1.56);
+        s.lineTo(0.98, 1.56);
+        s.lineTo(0.98, 0.78);
+        s.lineTo(2.12, 0.78);
+        s.lineTo(1.16, -0.18);
+        s.lineTo(0.02, -0.18);
+        s.closePath();
+        return s;
+      }
+
+      // Piece 3: Bottom-Right Emerald Green Checkmark (extracted from image_42ec26.png)
+      function createGreenCheckShape() {
+        const s = new THREE.Shape();
+        s.moveTo(-0.78, -0.74);
+        s.lineTo(-1.38, -1.32);
+        s.lineTo(-0.08, -2.50);
+        s.lineTo(2.15, -0.35);
+        s.lineTo(2.15, 0.70);
+        s.lineTo(-0.08, -1.44);
+        s.closePath();
+        return s;
+      }
+
+      function initThree() {
+        const canvas = document.getElementById('webgl-canvas');
+        if (!canvas || typeof THREE === 'undefined') return;
+
+        try {
+          renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        } catch (e) {
+          return;
+        }
+
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+
+        scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x060914, 0.028);
+
+        camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 140);
+        camera.position.set(0, 0, 12.5);
+
+        // Multi-Color Studio Lighting matching Brand Blue + Emerald Green
+        const ambient = new THREE.AmbientLight(0xcbd5e1, 0.52);
+        scene.add(ambient);
+
+        keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+        keyLight.position.set(9, 10, 7);
+        scene.add(keyLight);
+
+        blueLight = new THREE.PointLight(BRAND_BLUE_GLOW, 5.0, 32);
+        blueLight.position.set(-7, 5, 8);
+        scene.add(blueLight);
+
+        greenLight = new THREE.PointLight(BRAND_GREEN_GLOW, 4.5, 32);
+        greenLight.position.set(6, -6, 8);
+        scene.add(greenLight);
+
+        alertLight = new THREE.PointLight(0xef4444, 0.0, 36);
+        alertLight.position.set(0, 0, 8);
+        scene.add(alertLight);
+
+        // Master 3D Emblem Group
+        emblemGroup = new THREE.Group();
+        scene.add(emblemGroup);
+
+        const extrudeOpts = {
+          depth: 0.92,
+          bevelEnabled: true,
+          bevelThickness: 0.14,
+          bevelSize: 0.09,
+          bevelSegments: 5
+        };
+
+        // Authentic Brand Royal Blue Material (#4556a6)
+        const blueMat = new THREE.MeshStandardMaterial({
+          color: 0x3e51ab,
+          metalness: 0.35,
+          roughness: 0.28,
+          emissive: 0x1c2a70,
+          emissiveIntensity: 0.55
+        });
+
+        // Authentic Brand Emerald Green Material (#6aab76)
+        const greenMat = new THREE.MeshStandardMaterial({
+          color: 0x52a862,
+          metalness: 0.32,
+          roughness: 0.28,
+          emissive: 0x1a5228,
+          emissiveIntensity: 0.55
+        });
+
+        const blueEdgeMat = new THREE.LineBasicMaterial({ color: 0x9ab0ff, transparent: true, opacity: 0.65 });
+        const greenEdgeMat = new THREE.LineBasicMaterial({ color: 0xb5f0c0, transparent: true, opacity: 0.72 });
+
+        // 1. Left Blue Arm
+        const leftGeo = new THREE.ExtrudeGeometry(createLeftBlueShape(), extrudeOpts);
+        leftGeo.translate(0, 0, -0.46);
+        leftBlueMesh = new THREE.Mesh(leftGeo, blueMat);
+        leftBlueEdge = new THREE.LineSegments(new THREE.EdgesGeometry(leftGeo, 24), blueEdgeMat);
+        leftBlueMesh.add(leftBlueEdge);
+        emblemGroup.add(leftBlueMesh);
+
+        // 2. Upper-Right Blue Block
+        const rightGeo = new THREE.ExtrudeGeometry(createRightBlueShape(), extrudeOpts);
+        rightGeo.translate(0, 0, -0.46);
+        rightBlueMesh = new THREE.Mesh(rightGeo, blueMat.clone());
+        rightBlueEdge = new THREE.LineSegments(new THREE.EdgesGeometry(rightGeo, 24), blueEdgeMat.clone());
+        rightBlueMesh.add(rightBlueEdge);
+        emblemGroup.add(rightBlueMesh);
+
+        // 3. Bottom Emerald Green Checkmark
+        const greenGeo = new THREE.ExtrudeGeometry(createGreenCheckShape(), extrudeOpts);
+        greenGeo.translate(0, 0, -0.46);
+        greenCheckMesh = new THREE.Mesh(greenGeo, greenMat);
+        greenCheckEdge = new THREE.LineSegments(new THREE.EdgesGeometry(greenGeo, 24), greenEdgeMat);
+        greenCheckMesh.add(greenCheckEdge);
+        emblemGroup.add(greenCheckMesh);
+
+        // Internal 3D Energy Beams (visible when logo explodes apart on scroll!)
+        internalBeamsGroup = new THREE.Group();
+        const beamMat = new THREE.MeshBasicMaterial({ color: BRAND_GREEN_GLOW, transparent: true, opacity: 0.0 });
+        const beamPositions = [
+          [-1.5, 0.2, 0],
+          [0.9, 1.0, 0],
+          [0.0, -1.2, 0]
+        ];
+        beamPositions.forEach(function (pos) {
+          const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 1), beamMat.clone());
+          core.position.set(pos[0], pos[1], pos[2]);
+          internalBeamsGroup.add(core);
+        });
+        // Glowing connecting ring inside the exploded emblem
+        const innerRing = new THREE.Mesh(
+          new THREE.TorusGeometry(1.45, 0.03, 12, 64),
+          new THREE.MeshBasicMaterial({ color: BRAND_BLUE_GLOW, transparent: true, opacity: 0.0 })
+        );
+        internalBeamsGroup.add(innerRing);
+        emblemGroup.add(internalBeamsGroup);
+
+        // Dual Counter-Rotating Brand-Colored Gyro Rings
+        ringBlue = new THREE.Mesh(
+          new THREE.TorusGeometry(4.05, 0.032, 16, 120),
+          new THREE.MeshBasicMaterial({ color: BRAND_BLUE_GLOW, transparent: true, opacity: 0.45 })
+        );
+        emblemGroup.add(ringBlue);
+
+        ringGreen = new THREE.Mesh(
+          new THREE.TorusGeometry(4.75, 0.025, 16, 120),
+          new THREE.MeshBasicMaterial({ color: BRAND_GREEN_GLOW, transparent: true, opacity: 0.36 })
+        );
+        ringGreen.rotation.x = Math.PI / 3;
+        emblemGroup.add(ringGreen);
+
+        // 5 Orbiting GSM Owner Satellite Beacons
+        nodesGroup = new THREE.Group();
+        const satGeo = new THREE.OctahedronGeometry(0.18, 0);
+        for (let i = 0; i < 5; i++) {
+          const angle = (i / 5) * Math.PI * 2;
+          const isEven = i % 2 === 0;
+          const satMat = new THREE.MeshStandardMaterial({
+            color: isEven ? BRAND_GREEN_GLOW : BRAND_BLUE_GLOW,
+            emissive: isEven ? BRAND_GREEN : BRAND_BLUE,
+            emissiveIntensity: 1.4,
+            metalness: 0.4,
+            roughness: 0.2
+          });
+          const sat = new THREE.Mesh(satGeo, satMat);
+          sat.position.set(Math.cos(angle) * 4.05, Math.sin(angle) * 4.05, 0);
+          nodesGroup.add(sat);
+        }
+        emblemGroup.add(nodesGroup);
+
+        // 3D Holographic Laser Scan Plane (sweeps vertically in Chapter 3!)
+        scanPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(6.8, 0.14),
+          new THREE.MeshBasicMaterial({
+            color: BRAND_GREEN_GLOW,
+            transparent: true,
+            opacity: 0.0,
+            side: THREE.DoubleSide
+          })
+        );
+        emblemGroup.add(scanPlane);
+
+        // Triple Expanding 110dB Acoustic Shockwaves
+        for (let i = 0; i < 3; i++) {
+          const sw = new THREE.Mesh(
+            new THREE.TorusGeometry(2.6, 0.045, 14, 80),
+            new THREE.MeshBasicMaterial({ color: BRAND_GREEN_GLOW, transparent: true, opacity: 0.0 })
+          );
+          sw.userData = { phase: i / 3 };
+          emblemGroup.add(sw);
+          shockwaves.push(sw);
+        }
+
+        // 3D Depth Tunnel of 6 Hexagonal Security Portals (fly-through effect in Chapter 4!)
+        tunnelGroup = new THREE.Group();
+        for (let i = 0; i < 6; i++) {
+          const portalGeo = new THREE.TorusGeometry(6.2 + i * 0.65, 0.035, 6, 6);
+          const portalMat = new THREE.MeshBasicMaterial({
+            color: i % 2 === 0 ? BRAND_BLUE_GLOW : BRAND_GREEN_GLOW,
+            transparent: true,
+            opacity: 0.0
+          });
+          const portal = new THREE.Mesh(portalGeo, portalMat);
+          portal.position.z = -i * 5.2 - 3.5;
+          portal.rotation.z = (i * Math.PI) / 6;
+          tunnelGroup.add(portal);
+        }
+        scene.add(tunnelGroup);
+
+        // 3D Holographic Floor Grid (appears during Chapters 3 & 6)
+        holoGrid = new THREE.GridHelper(44, 34, BRAND_GREEN, BRAND_BLUE);
+        holoGrid.position.y = -4.6;
+        holoGrid.material.transparent = true;
+        holoGrid.material.opacity = 0.0;
+        scene.add(holoGrid);
+
+        // 3D Warp Starfield / Sensor Particle Stream
+        const pCount = 380;
+        warpPositions = new Float32Array(pCount * 3);
+        const pColors = new Float32Array(pCount * 3);
+        const colB = new THREE.Color(BRAND_BLUE_GLOW);
+        const colG = new THREE.Color(BRAND_GREEN_GLOW);
+        for (let i = 0; i < pCount; i++) {
+          warpPositions[i * 3] = (Math.random() - 0.5) * 38;
+          warpPositions[i * 3 + 1] = (Math.random() - 0.5) * 28;
+          warpPositions[i * 3 + 2] = (Math.random() - 0.5) * 40 - 6;
+          const c = i % 2 === 0 ? colB : colG;
+          pColors[i * 3] = c.r;
+          pColors[i * 3 + 1] = c.g;
+          pColors[i * 3 + 2] = c.b;
+        }
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(warpPositions, 3));
+        pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+        const pMat = new THREE.PointsMaterial({
+          size: 0.09,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.6
+        });
+        warpParticles = new THREE.Points(pGeo, pMat);
+        scene.add(warpParticles);
+
+        webglReady = true;
+        triggerIntroReplay();
+      }
+
+      function triggerIntroReplay() {
+        state.introProgress = 0;
+      }
+
+      // 6 Scroll Keyframes with Explode Factor, Tunnel Visibility, Scan Beam & Grid Floor
+      function getScrollKeyframes(isDesktop) {
+        const xRight = isDesktop ? 2.95 : 0;
+        const xLeft = isDesktop ? -3.05 : 0;
+        return [
+          // 01 Hero: Snapped together, commanding 3D hero pose
+          { t: 0.00, posX: xRight, posY: 0.05, posZ: 0.4,  rotX: 0.08,  rotY: -0.34, rotZ: 0.0,   scale: isDesktop ? 0.96 : 0.70, explode: 0.0,  tunnel: 0.0,  scan: 0.0, grid: 0.14 },
+          // 02 Trace: Dramatic 3D Exploded View separating all 3 logo pieces + 180° orbit
+          { t: 0.21, posX: xLeft,  posY: 0.10, posZ: 1.5,  rotX: 0.28,  rotY: Math.PI * 0.86, rotZ: -0.08, scale: isDesktop ? 1.02 : 0.72, explode: 1.0,  tunnel: 0.05, scan: 0.0, grid: 0.08 },
+          // 03 Panels: Re-locked isometric precision + 3D Laser Scanner + Holographic Floor
+          { t: 0.43, posX: xRight, posY: 0.0,  posZ: 0.8,  rotX: -0.24, rotY: Math.PI * 1.88, rotZ: 0.08,  scale: isDesktop ? 0.95 : 0.68, explode: 0.05, tunnel: 0.12, scan: 1.0, grid: 0.36 },
+          // 04 Solutions: Center zero-G orbit inside 3D Hexagonal Portal Tunnel
+          { t: 0.64, posX: 0.0,    posY: 0.6,  posZ: -1.2, rotX: 0.35,  rotY: Math.PI * 2.85, rotZ: -0.10, scale: isDesktop ? 0.86 : 0.64, explode: 0.32, tunnel: 1.0,  scan: 0.0, grid: 0.10 },
+          // 05 Breach Simulator: Front-and-center tactical lock ready for 110dB Overdrive
+          { t: 0.83, posX: 0.0,    posY: 0.15, posZ: 2.0,  rotX: 0.04,  rotY: Math.PI * 4.00, rotZ: 0.0,   scale: isDesktop ? 1.05 : 0.72, explode: 0.12, tunnel: 0.35, scan: 0.0, grid: 0.20 },
+          // 06 Contact: Monument pull-back above holographic floor
+          { t: 1.00, posX: isDesktop ? 2.3 : 0, posY: 0.45, posZ: -2.2, rotX: 0.14, rotY: Math.PI * 4.65, rotZ: 0.04, scale: isDesktop ? 0.84 : 0.62, explode: 0.0, tunnel: 0.0, scan: 0.0, grid: 0.34 }
+        ];
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function sampleKeyframes(progress, isDesktop) {
+        const frames = getScrollKeyframes(isDesktop);
+        const clamped = Math.max(0, Math.min(1, progress));
+        let f0 = frames[0];
+        let f1 = frames[frames.length - 1];
+        for (let i = 0; i < frames.length - 1; i++) {
+          if (clamped >= frames[i].t && clamped <= frames[i + 1].t) {
+            f0 = frames[i];
+            f1 = frames[i + 1];
+            break;
+          }
+        }
+        const span = Math.max(0.0001, f1.t - f0.t);
+        const localT = (clamped - f0.t) / span;
+        const eased = localT * localT * (3 - 2 * localT);
+        return {
+          posX: lerp(f0.posX, f1.posX, eased),
+          posY: lerp(f0.posY, f1.posY, eased),
+          posZ: lerp(f0.posZ, f1.posZ, eased),
+          rotX: lerp(f0.rotX, f1.rotX, eased),
+          rotY: lerp(f0.rotY, f1.rotY, eased),
+          rotZ: lerp(f0.rotZ, f1.rotZ, eased),
+          scale: lerp(f0.scale, f1.scale, eased),
+          explode: lerp(f0.explode, f1.explode, eased),
+          tunnel: lerp(f0.tunnel, f1.tunnel, eased),
+          scan: lerp(f0.scan, f1.scan, eased),
+          grid: lerp(f0.grid, f1.grid, eased)
+        };
+      }
+
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!webglReady) return;
+
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.getElapsedTime();
+
+        // Smooth scroll & velocity decay
+        state.smoothScroll = lerp(state.smoothScroll, state.scrollProgress, 0.085);
+        state.scrollVelocity = lerp(state.scrollVelocity, 0, 0.1);
+
+        // Intro magnetic snap-together progress
+        if (state.introProgress < 1) {
+          state.introProgress = Math.min(1, state.introProgress + dt * 0.9);
+        }
+        const introEase = 1 - Math.pow(1 - state.introProgress, 3);
+        const introApart = 1 - introEase;
+
+        const isDesktop = window.innerWidth >= 1024;
+        const pose = sampleKeyframes(state.smoothScroll, isDesktop);
+
+        // Camera subtle breathing + live 3D camera shake during 110dB Alert
+        let shakeX = 0, shakeY = 0;
+        if (state.isAlertMode) {
+          shakeX = Math.sin(elapsed * 48) * 0.09;
+          shakeY = Math.cos(elapsed * 54) * 0.08;
+        }
+        camera.position.x = shakeX + state.mouseX * 0.25;
+        camera.position.y = shakeY - state.mouseY * 0.20;
+        camera.lookAt(0, 0, 0);
+
+        // Emblem master transform + momentum tilt from scroll velocity
+        const floatY = Math.sin(elapsed * 1.5) * 0.14;
+        const velTilt = Math.max(-0.35, Math.min(0.35, state.scrollVelocity * 0.008));
+
+        emblemGroup.position.x = pose.posX + state.mouseX * 0.38;
+        emblemGroup.position.y = pose.posY + floatY - state.mouseY * 0.25;
+        emblemGroup.position.z = lerp(-12, pose.posZ, introEase);
+
+        emblemGroup.rotation.x = pose.rotX + state.mouseY * 0.22 + velTilt;
+        emblemGroup.rotation.y = pose.rotY + state.mouseX * 0.30 + introApart * Math.PI * 1.5;
+        emblemGroup.rotation.z = pose.rotZ;
+
+        const s = pose.scale * lerp(0.55, 1, introEase);
+        emblemGroup.scale.set(s, s, s);
+
+        // 3-PIECE EXPLODED 3D SEPARATION (driven by scroll chapter OR manual Explode button OR Intro fly-in OR Alert pulse)
+        const alertPulse = state.isAlertMode ? (0.15 + 0.12 * Math.sin(elapsed * 10)) : 0;
+        const explodeAmt = Math.min(1.4, Math.max(pose.explode, state.manualExplode ? 1.0 : 0) + introApart * 2.2 + alertPulse);
+
+        // Piece 1 (Left Blue Arm): drifts back-left & tilts
+        leftBlueMesh.position.set(-0.95 * explodeAmt, 0.32 * explodeAmt, -1.05 * explodeAmt);
+        leftBlueMesh.rotation.set(0.12 * explodeAmt, -0.22 * explodeAmt, 0.08 * explodeAmt);
+
+        // Piece 2 (Upper-Right Blue Block): floats up-right & slightly forward
+        rightBlueMesh.position.set(0.85 * explodeAmt, 0.55 * explodeAmt, 0.55 * explodeAmt);
+        rightBlueMesh.rotation.set(-0.14 * explodeAmt, 0.18 * explodeAmt, -0.06 * explodeAmt);
+
+        // Piece 3 (Emerald Green Checkmark): thrusts boldly forward toward viewer!
+        greenCheckMesh.position.set(0.15 * explodeAmt, -0.78 * explodeAmt, 1.35 * explodeAmt);
+        greenCheckMesh.rotation.set(0.16 * explodeAmt, -0.10 * explodeAmt, -0.05 * explodeAmt);
+
+        // Internal Energy Cores visible when exploded
+        const beamOpacity = Math.min(0.85, Math.max(0, (explodeAmt - 0.15) * 0.95));
+        internalBeamsGroup.rotation.z += dt * 1.1;
+        internalBeamsGroup.children.forEach(function (child) {
+          child.material.opacity = beamOpacity;
+          if (state.isAlertMode) child.material.color.setHex(0xef4444);
+          else child.material.color.setHex(BRAND_GREEN_GLOW);
+        });
+
+        // Gyro rings & 5 GSM nodes
+        const speedMult = state.isAlertMode ? 3.4 : (1.0 + Math.abs(state.scrollVelocity) * 0.06);
+        ringBlue.rotation.z += dt * 0.35 * speedMult;
+        ringBlue.rotation.x = Math.sin(elapsed * 0.6) * 0.2;
+        ringGreen.rotation.y += dt * 0.48 * speedMult;
+        ringGreen.rotation.x = Math.PI / 3 + Math.cos(elapsed * 0.7) * 0.25;
+        nodesGroup.rotation.z -= dt * 0.52 * speedMult;
+
+        // 3D Laser Scanner Plane (Chapter 3)
+        scanPlane.material.opacity = pose.scan * 0.62;
+        scanPlane.position.y = Math.sin(elapsed * 2.4) * 2.75;
+        scanPlane.position.z = 0.85;
+
+        // 3D Holographic Grid Floor
+        holoGrid.material.opacity = pose.grid;
+        holoGrid.position.z = (elapsed * 2.0 + state.smoothScroll * 28) % 2.6;
+
+        // 3D Hexagonal Portal Tunnel Fly-Through (Chapter 4)
+        tunnelGroup.children.forEach(function (portal, idx) {
+          portal.material.opacity = pose.tunnel * (0.42 - idx * 0.045);
+          portal.rotation.z += dt * (idx % 2 === 0 ? 0.22 : -0.22);
+          // Move portals toward camera smoothly as user scrolls
+          const zLoop = ((-idx * 5.2 + state.smoothScroll * 42 + elapsed * 1.4) % 31.2) - 24;
+          portal.position.z = zLoop;
+        });
+
+        // 3D Warp Particle Stream (accelerates with scroll velocity!)
+        const pArr = warpParticles.geometry.attributes.position.array;
+        const warpSpeed = dt * (1.6 + Math.abs(state.scrollVelocity) * 0.35 + (state.isAlertMode ? 5.0 : 0));
+        for (let i = 0; i < pArr.length; i += 3) {
+          pArr[i + 2] += warpSpeed;
+          if (pArr[i + 2] > 14) pArr[i + 2] = -26;
+        }
+        warpParticles.geometry.attributes.position.needsUpdate = true;
+
+        // Alert Mode Lighting & Material Overdrive vs Authentic Brand Blue/Green
+        if (state.isAlertMode) {
+          const strobe = 0.5 + 0.5 * Math.sin(elapsed * 16);
+          alertLight.intensity = 4.0 + strobe * 6.5;
+          blueLight.intensity = 2.0;
+          greenLight.intensity = 1.2;
+          leftBlueMesh.material.emissive.setHex(0x6b0f1a);
+          rightBlueMesh.material.emissive.setHex(0x6b0f1a);
+          greenCheckMesh.material.emissive.setHex(0x7f1d1d);
+        } else {
+          alertLight.intensity = lerp(alertLight.intensity, 0.0, 0.12);
+          blueLight.intensity = 5.0;
+          greenLight.intensity = 4.5;
+          leftBlueMesh.material.emissive.setHex(0x1b2559);
+          rightBlueMesh.material.emissive.setHex(0x1b2559);
+          greenCheckMesh.material.emissive.setHex(0x1f4728);
+        }
+
+        // Expanding 110dB Acoustic Shockwaves (active in Alert Mode or Chapter 2 explode)
+        const showWaves = state.isAlertMode || pose.explode > 0.45;
+        shockwaves.forEach(function (sw) {
+          if (showWaves) {
+            sw.userData.phase = (sw.userData.phase + dt * (state.isAlertMode ? 1.05 : 0.48)) % 1;
+            const p = sw.userData.phase;
+            const sc = 0.9 + p * 2.4;
+            sw.scale.set(sc, sc, 1);
+            sw.material.opacity = (1 - p) * (state.isAlertMode ? 0.78 : 0.34);
+            sw.material.color.setHex(state.isAlertMode ? 0xef4444 : BRAND_GREEN_GLOW);
+          } else {
+            sw.material.opacity = lerp(sw.material.opacity, 0, 0.12);
+          }
+        });
+
+        renderer.render(scene, camera);
+      }
+
+      // =========================================================
+      // 4. UI RENDERERS & INTERACTIVE CONTROLS
+      // =========================================================
+      function renderPanel(panelKey) {
+        state.activePanel = panelKey;
+        const p = PANELS[panelKey];
+        const container = document.getElementById('panel-detail-card');
+        if (!container || !p) return;
+
+        const rowsHtml = p.specs.map(function (row) {
+          return '<div class="grid grid-cols-12 gap-2 py-2.5 border-b border-slate-800/80 last:border-0 text-xs">' +
+            '<div class="col-span-5 text-slate-400 font-semibold">' + row[0] + '</div>' +
+            '<div class="col-span-7 text-slate-100 font-medium">' + row[1] + '</div>' +
+            '</div>';
+        }).join('');
+
+        container.innerHTML =
+          '<div class="flex flex-wrap items-start justify-between gap-2">' +
+            '<div>' +
+              '<span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#4556a6]/30 text-[#b5c3ff]">' + p.badge + '</span>' +
+              '<h3 class="text-2xl font-black text-white mt-2">' + p.name + '</h3>' +
+            '</div>' +
+            '<a href="#contact" class="px-3.5 py-2 rounded-xl brand-btn-primary font-extrabold text-xs">Request Audit</a>' +
+          '</div>' +
+          '<p class="text-sm text-slate-300 leading-relaxed">' + p.tagline + '</p>' +
+          '<div class="rounded-2xl bg-[#070b18]/85 border border-[#4556a6]/30 px-4 py-1">' + rowsHtml + '</div>' +
+          '<div class="text-xs text-[#d2f7da] bg-[#6aab76]/15 border border-[#6aab76]/35 rounded-xl px-4 py-2.5">' +
+            '<strong>Best Suited For:</strong> ' + p.bestFor +
+          '</div>';
+
+        document.querySelectorAll('.panel-tab').forEach(function (btn) {
+          const isActive = btn.getAttribute('data-panel') === panelKey;
+          btn.className = 'panel-tab px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all ' +
+            (isActive
+              ? 'bg-[#4556a6]/35 border-[#697de0] text-white'
+              : 'bg-slate-900/70 border-slate-700 text-slate-300 hover:border-[#6aab76]');
+        });
+      }
+
+      function renderPremises(premisesKey) {
+        state.activePremises = premisesKey;
+        const item = PREMISES[premisesKey];
+        const container = document.getElementById('premises-detail-card');
+        if (!container || !item) return;
+
+        const listHtml = item.highlights.map(function (pt) {
+          return '<li class="flex items-start gap-2.5 text-sm text-slate-200">' +
+            '<span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#6aab76] shrink-0"></span>' +
+            '<span>' + pt + '</span>' +
+            '</li>';
+        }).join('');
+
+        container.innerHTML =
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<h3 class="text-2xl font-black text-white">' + item.title + '</h3>' +
+            '<span class="text-[11px] font-bold px-3 py-1 rounded-full bg-[#4556a6]/30 border border-[#697de0]/40 text-[#b5c3ff]">' + item.panel + '</span>' +
+          '</div>' +
+          '<p class="text-sm text-slate-300 leading-relaxed">' + item.summary + '</p>' +
+          '<ul class="space-y-2.5 pt-1">' + listHtml + '</ul>' +
+          '<div class="pt-2 flex flex-wrap items-center gap-3">' +
+            '<a href="#contact" class="px-4 py-2.5 rounded-xl brand-btn-primary font-extrabold text-xs">Configure For ' + item.title + '</a>' +
+            '<a href="tel:+918943101222" class="text-xs font-bold text-[#89d196] hover:text-white">Or call +91 89431 01222</a>' +
+          '</div>';
+
+        document.querySelectorAll('.premises-tab').forEach(function (btn) {
+          const isActive = btn.getAttribute('data-premises') === premisesKey;
+          btn.className = 'premises-tab px-4 py-2 rounded-full text-xs font-bold border transition-all ' +
+            (isActive
+              ? 'bg-[#6aab76] text-slate-950 border-[#89d196]'
+              : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:border-[#697de0]');
+        });
+      }
+
+      function updateHudText() {
+        const dot = document.getElementById('hud-status-dot');
+        const text = document.getElementById('hud-status-text');
+        if (state.isAlertMode) {
+          dot.className = 'relative w-2.5 h-2.5 rounded-full bg-red-500 text-red-500 status-pulse';
+          text.className = 'font-bold tracking-wider uppercase text-[11px] text-red-300';
+          text.textContent = '110dB ACTIVE ALERT · GSM DIALING';
+        } else if (state.manualExplode) {
+          dot.className = 'relative w-2.5 h-2.5 rounded-full bg-[#697de0] text-[#697de0] status-pulse';
+          text.className = 'font-bold tracking-wider uppercase text-[11px] text-[#b5c3ff]';
+          text.textContent = '3D Exploded View · 3 Layers';
+        } else {
+          dot.className = 'relative w-2.5 h-2.5 rounded-full bg-[#6aab76] text-[#6aab76] status-pulse';
+          text.className = 'font-bold tracking-wider uppercase text-[11px] text-[#b5f0c0]';
+          text.textContent = 'US 3D Emblem · Locked';
+        }
+      }
+
+      function setAlertMode(active) {
+        state.isAlertMode = active;
+        const bg = document.getElementById('webgl-container');
+        const bar = document.getElementById('scroll-progress-bar');
+        const btnLabel = document.getElementById('alert-btn-label');
+
+        if (active) {
+          bg.classList.add('alert-bg');
+          bar.classList.add('alert-bar');
+          btnLabel.textContent = 'Disarm Alert';
+        } else {
+          bg.classList.remove('alert-bg');
+          bar.classList.remove('alert-bar');
+          btnLabel.textContent = '110dB Test';
+        }
+
+        document.querySelectorAll('.rail-dot').forEach(function (d) {
+          if (active) d.classList.add('alert-dot');
+          else d.classList.remove('alert-dot');
+        });
+        updateHudText();
+      }
+
+      function toggleExplode() {
+        state.manualExplode = !state.manualExplode;
+        const lbl = document.getElementById('explode-label');
+        if (lbl) lbl.textContent = state.manualExplode ? 'Assemble 3D' : 'Explode 3D';
+        updateHudText();
+      }
+
+      function toggleWireframe() {
+        state.isWireframe = !state.isWireframe;
+        if (leftBlueMesh && rightBlueMesh && greenCheckMesh) {
+          leftBlueMesh.material.wireframe = state.isWireframe;
+          rightBlueMesh.material.wireframe = state.isWireframe;
+          greenCheckMesh.material.wireframe = state.isWireframe;
+        }
+        const label = document.getElementById('wireframe-label');
+        if (label) label.textContent = state.isWireframe ? 'Solid Logo' : 'CAD Mesh';
+      }
+
+      // =========================================================
+      // 5. INTERACTIVE 2.5s SHUTTER BREACH SIMULATOR
+      // =========================================================
+      function clearSimTimers() {
+        state.simTimers.forEach(function (id) { clearTimeout(id); clearInterval(id); });
+        state.simTimers = [];
+        state.simRunning = false;
+      }
+
+      function resetSimulator() {
+        clearSimTimers();
+        setAlertMode(false);
+        document.getElementById('sim-timer').textContent = '0.00s';
+        document.getElementById('sim-timer').className = 'text-2xl font-mono font-black text-[#89d196]';
+        document.getElementById('sim-zone-readout').textContent = 'STATUS: ARMED · ZONE 02 FRONT SHUTTER READY';
+        document.getElementById('sim-us-badge').textContent = 'Standby';
+        document.getElementById('sim-us-badge').className = 'text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-[#6aab76]/20 text-[#89d196]';
+        document.getElementById('sim-us-box').className = 'rounded-2xl bg-[#0b1024]/85 border border-[#6aab76]/40 p-5 space-y-4 transition-all';
+
+        ['sim-step-1', 'sim-step-2', 'sim-step-3'].forEach(function (id) {
+          const el = document.getElementById(id);
+          el.className = 'p-3 rounded-xl bg-[#070a17] border border-slate-800 flex items-center justify-between';
+          const tag = el.querySelector('.sim-step-tag');
+          if (tag) {
+            tag.textContent = 'WAITING';
+            tag.className = 'sim-step-tag text-slate-500 font-bold';
+          }
+        });
+
+        document.getElementById('sim-us-outcome').textContent = 'Press "Simulate Shutter Breach" to test the pre-breach defense chain.';
+        document.getElementById('sim-us-outcome').className = 'text-xs font-semibold text-slate-400 pt-1';
+      }
+
+      function runBreachSimulation() {
+        resetSimulator();
+        state.simRunning = true;
+        setAlertMode(true);
+
+        const startTime = performance.now();
+        const timerEl = document.getElementById('sim-timer');
+        timerEl.className = 'text-2xl font-mono font-black text-red-400';
+
+        const usBadge = document.getElementById('sim-us-badge');
+        usBadge.textContent = 'BREACH INTERCEPTED';
+        usBadge.className = 'text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-red-500/25 text-red-300';
+        document.getElementById('sim-us-box').className = 'rounded-2xl bg-red-950/25 border border-red-500/60 p-5 space-y-4 transition-all';
+
+        const s1 = document.getElementById('sim-step-1');
+        s1.className = 'p-3 rounded-xl bg-[#4556a6]/30 border border-[#697de0]/60 flex items-center justify-between text-white';
+        s1.querySelector('.sim-step-tag').textContent = 'TRIGGERED';
+        s1.querySelector('.sim-step-tag').className = 'sim-step-tag text-[#b5c3ff] font-black';
+        document.getElementById('sim-zone-readout').textContent = 'ALERT: ZONE 02 FRONT SHUTTER BREACHED (0.0s)';
+
+        const intervalId = setInterval(function () {
+          const sec = Math.min(2.42, (performance.now() - startTime) / 1000);
+          timerEl.textContent = sec.toFixed(2) + 's';
+          if (sec >= 2.42) {
+            clearInterval(intervalId);
+            state.simRunning = false;
+          }
+        }, 30);
+        state.simTimers.push(intervalId);
+
+        state.simTimers.push(setTimeout(function () {
+          const s2 = document.getElementById('sim-step-2');
+          s2.className = 'p-3 rounded-xl bg-red-500/20 border border-red-500/60 flex items-center justify-between text-white';
+          s2.querySelector('.sim-step-tag').textContent = '110dB ACTIVE';
+          s2.querySelector('.sim-step-tag').className = 'sim-step-tag text-red-300 font-black';
+          document.getElementById('sim-zone-readout').textContent = 'DETERRENCE: 110dB SIREN & STROBE FIRING (0.2s)';
+        }, 250));
+
+        state.simTimers.push(setTimeout(function () {
+          const s3 = document.getElementById('sim-step-3');
+          s3.className = 'p-3 rounded-xl bg-[#6aab76]/25 border border-[#89d196]/60 flex items-center justify-between text-white';
+          s3.querySelector('.sim-step-tag').textContent = '5 OWNERS CALLED';
+          s3.querySelector('.sim-step-tag').className = 'sim-step-tag text-[#b5f0c0] font-black';
+          document.getElementById('sim-zone-readout').textContent = 'DISPATCHED: GSM CALL + SMS SENT TO 5 OWNERS (2.42s)';
+          const outcome = document.getElementById('sim-us-outcome');
+          outcome.textContent = 'Intruder deterred at the shutter before entry. All 5 owners notified via direct GSM call without Wi-Fi.';
+          outcome.className = 'text-xs font-bold text-[#89d196] pt-1';
+        }, 2420));
+      }
+
+      // =========================================================
+      // 6. SCROLL TRACKING & EVENTS
+      // =========================================================
+      const chapterIds = ['hero', 'trace', 'panels', 'solutions', 'simulator', 'contact'];
+
+      function onScroll() {
+        const y = window.scrollY;
+        state.scrollVelocity = y - state.lastScrollY;
+        state.lastScrollY = y;
+
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        state.scrollProgress = docHeight > 0 ? y / docHeight : 0;
+
+        const bar = document.getElementById('scroll-progress-bar');
+        if (bar) bar.style.width = (state.scrollProgress * 100).toFixed(1) + '%';
+
+        let activeIdx = 0;
+        const mid = y + window.innerHeight * 0.45;
+        chapterIds.forEach(function (id, idx) {
+          const el = document.getElementById(id);
+          if (el && el.offsetTop <= mid) activeIdx = idx;
+        });
+
+        document.querySelectorAll('.chapter-rail-btn').forEach(function (btn, idx) {
+          const dot = btn.querySelector('.rail-dot');
+          if (!dot) return;
+          if (idx === activeIdx) dot.classList.add('active');
+          else dot.classList.remove('active');
+        });
+      }
+
+      function bindEvents() {
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', function () {
+          if (!webglReady) return;
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        window.addEventListener('mousemove', function (e) {
+          state.mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+          state.mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+        });
+
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileBtn && mobileMenu) {
+          mobileBtn.addEventListener('click', function () {
+            mobileMenu.classList.toggle('hidden');
+          });
+          document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+            link.addEventListener('click', function () {
+              mobileMenu.classList.add('hidden');
+            });
+          });
+        }
+
+        document.querySelectorAll('.chapter-rail-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const targetId = btn.getAttribute('data-target');
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+          });
+        });
+
+        document.getElementById('btn-replay-intro').addEventListener('click', triggerIntroReplay);
+        document.getElementById('footer-replay-btn').addEventListener('click', function () {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          triggerIntroReplay();
+        });
+        document.getElementById('btn-explode').addEventListener('click', toggleExplode);
+        document.getElementById('btn-wireframe').addEventListener('click', toggleWireframe);
+        document.getElementById('btn-alert-toggle').addEventListener('click', function () {
+          setAlertMode(!state.isAlertMode);
+        });
+
+        document.querySelectorAll('.panel-tab').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            renderPanel(btn.getAttribute('data-panel'));
+          });
+        });
+
+        document.querySelectorAll('.premises-tab').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            renderPremises(btn.getAttribute('data-premises'));
+          });
+        });
+
+        document.getElementById('btn-run-sim').addEventListener('click', runBreachSimulation);
+        document.getElementById('btn-reset-sim').addEventListener('click', resetSimulator);
+
+        document.getElementById('enquiry-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const name = document.getElementById('enq-name').value.trim();
+          const phone = document.getElementById('enq-phone').value.trim();
+          const premises = document.getElementById('enq-premises').value;
+          const zones = document.getElementById('enq-zones').value;
+          const fb = document.getElementById('enquiry-feedback');
+          if (!name || !phone) return;
+          fb.innerHTML = '<strong>Enquiry recorded for ' + name.replace(/</g, '&lt;') + '</strong> (' + premises + ' · ' + zones + '). Our Calicut security engineer team will reach out on <strong>' + phone.replace(/</g, '&lt;') + '</strong>. For urgent site audits, call <strong>+91 89431 01222</strong>.';
+          fb.classList.remove('hidden');
+          e.target.reset();
+        });
+      }
+
+      // =========================================================
+      // 7. BOOTSTRAP
+      // =========================================================
+      window.addEventListener('DOMContentLoaded', function () {
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+          lucide.createIcons();
+        }
+        renderPanel('motion');
+        renderPremises('jewellery');
+        initThree();
+        bindEvents();
+        onScroll();
+        animate();
+      });
+    })();
+  </script>
+</body>
+</html>
